@@ -4,6 +4,8 @@ public class AppShell : Shell
 {
 	public AppShell()
 	{
+		Title = "MauiApp._1";
+
 		Items.Add(new ShellContent
 		{
 			Title = "Home",
