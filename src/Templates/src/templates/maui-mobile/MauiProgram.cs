@@ -1,7 +1,4 @@
-﻿#if (UseCSharpUI)
-using CommunityToolkit.Maui.Markup;
-#endif
-#if (EnableSampleContent)
+﻿#if (EnableSampleContent)
 using CommunityToolkit.Maui;
 #endif
 using Microsoft.Extensions.Logging;
@@ -18,9 +15,6 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
-#if (UseCSharpUI)
-			.UseMauiCommunityToolkitMarkup()
-#endif
 #if (EnableSampleContent)
 			.UseMauiCommunityToolkit()
 			.ConfigureSyncfusionToolkit()

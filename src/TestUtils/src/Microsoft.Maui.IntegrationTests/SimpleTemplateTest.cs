@@ -84,20 +84,15 @@ public class SimpleTemplateTest : BaseTemplateTests
 		var appContent = File.ReadAllText(appFile);
 		var appXamlContent = File.ReadAllText(appXamlFile);
 		var mauiProgramContent = File.ReadAllText(Path.Combine(projectDir, "MauiProgram.cs"));
-		AssertContains("using CommunityToolkit.Maui.Markup;", mainPageContent);
-		Assert.True(mainPageContent.Contains(".CenterHorizontal()", StringComparison.Ordinal),
-			"Expected generated markup UI to use CommunityToolkit layout extensions.");
+		var projectContent = File.ReadAllText(projectFile);
+		AssertContains("HorizontalOptions = LayoutOptions.Center", mainPageContent);
 		AssertContains("HorizontalTextAlignment = TextAlignment.Center", mainPageContent);
-		Assert.True(mainPageContent.Contains(".Fill()", StringComparison.Ordinal) || mainPageContent.Contains(".FillHorizontal()", StringComparison.Ordinal),
-			"Expected generated markup UI to use CommunityToolkit fill extensions.");
+		AssertContains("HorizontalOptions = LayoutOptions.Fill", mainPageContent);
 		AssertContains("InitializeComponent();", appContent);
 		AssertContains("Resources/Styles/Colors.xaml", appXamlContent);
 		AssertContains("Resources/Styles/Styles.xaml", appXamlContent);
-		AssertContains(".UseMauiCommunityToolkitMarkup()", mauiProgramContent);
-
-		var projectDoc = XDocument.Load(projectFile);
-		Assert.Contains(projectDoc.Descendants("PackageReference"),
-			packageReference => packageReference.Attribute("Include")?.Value == "CommunityToolkit.Maui.Markup");
+		AssertDoesNotContain("CommunityToolkit.Maui.Markup", projectContent);
+		AssertDoesNotContain("UseMauiCommunityToolkitMarkup", mauiProgramContent);
 
 		var buildProps = BuildProps;
 
