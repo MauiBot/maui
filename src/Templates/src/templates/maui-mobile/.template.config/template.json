@@ -121,7 +121,6 @@
         {
           "condition": "(UseCSharpUI)",
           "exclude": [
-            "App.xaml",
             "App.xaml.cs",
             "AppShell.xaml",
             "AppShell.xaml.cs",
@@ -259,7 +258,7 @@
       "IncludeSampleContent": {
         "type": "parameter",
         "datatype": "bool",
-        "isEnabled": "(UI == \"xaml\")",
+        "isEnabled": "(!UseCSharpUI)",
         "defaultValue": "false",
         "displayName": "_Include sample content",
         "description": "Configures whether to add sample pages and functionality to demonstrate basic usage patterns in the XAML experience."

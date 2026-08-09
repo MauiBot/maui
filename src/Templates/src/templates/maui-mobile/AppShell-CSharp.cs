@@ -4,8 +4,6 @@ public class AppShell : Shell
 {
 	public AppShell()
 	{
-		Title = "Home";
-
 		Items.Add(new ShellContent
 		{
 			Title = "Home",

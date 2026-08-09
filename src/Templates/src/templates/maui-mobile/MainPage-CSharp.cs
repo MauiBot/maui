@@ -18,16 +18,20 @@ public class MainPage : ContentPage
 			.CenterHorizontal();
 		SemanticProperties.SetDescription(logo, "dot net bot in a submarine number ten");
 
-		var headline = new Label()
+		var headline = new Label
+		{
+			HorizontalTextAlignment = TextAlignment.Center
+		}
 			.Text("Hello, World!")
-			.Font(size: 32, bold: true)
-			.TextCenter();
+			.Font(size: 32, bold: true);
 		SemanticProperties.SetHeadingLevel(headline, SemanticHeadingLevel.Level1);
 
-		var subtitle = new Label()
+		var subtitle = new Label
+		{
+			HorizontalTextAlignment = TextAlignment.Center
+		}
 			.Text("Welcome to \n.NET Multi-platform App UI")
-			.FontSize(18)
-			.TextCenter();
+			.FontSize(18);
 		SemanticProperties.SetHeadingLevel(subtitle, SemanticHeadingLevel.Level2);
 		SemanticProperties.SetDescription(subtitle, "Welcome to dot net Multi platform App U I");
 

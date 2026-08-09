@@ -68,25 +68,31 @@ public class SimpleTemplateTest : BaseTemplateTests
 			"Unable to create template maui with --ui csharp. Check test output for errors.");
 
 		var mainPageFile = Path.Combine(projectDir, "MainPage.cs");
-		var mainPageContent = File.ReadAllText(mainPageFile);
-		var mauiProgramContent = File.ReadAllText(Path.Combine(projectDir, "MauiProgram.cs"));
-		Assert.True(File.Exists(Path.Combine(projectDir, "App.cs")));
+		var appFile = Path.Combine(projectDir, "App.cs");
+		var appXamlFile = Path.Combine(projectDir, "App.xaml");
+		Assert.True(File.Exists(appFile));
 		Assert.True(File.Exists(Path.Combine(projectDir, "AppShell.cs")));
 		Assert.True(File.Exists(mainPageFile));
-		Assert.False(File.Exists(Path.Combine(projectDir, "App.xaml")));
+		Assert.True(File.Exists(appXamlFile));
 		Assert.False(File.Exists(Path.Combine(projectDir, "App.xaml.cs")));
 		Assert.False(File.Exists(Path.Combine(projectDir, "AppShell.xaml")));
 		Assert.False(File.Exists(Path.Combine(projectDir, "AppShell.xaml.cs")));
 		Assert.False(File.Exists(Path.Combine(projectDir, "MainPage.xaml")));
 		Assert.False(File.Exists(Path.Combine(projectDir, "MainPage.xaml.cs")));
 
+		var mainPageContent = File.ReadAllText(mainPageFile);
+		var appContent = File.ReadAllText(appFile);
+		var appXamlContent = File.ReadAllText(appXamlFile);
+		var mauiProgramContent = File.ReadAllText(Path.Combine(projectDir, "MauiProgram.cs"));
 		AssertContains("using CommunityToolkit.Maui.Markup;", mainPageContent);
 		Assert.True(mainPageContent.Contains(".CenterHorizontal()", StringComparison.Ordinal),
 			"Expected generated markup UI to use CommunityToolkit layout extensions.");
-		Assert.True(mainPageContent.Contains(".TextCenter()", StringComparison.Ordinal) || mainPageContent.Contains(".TextCenterHorizontal()", StringComparison.Ordinal),
-			"Expected generated markup UI to use CommunityToolkit text-centering extensions.");
+		AssertContains("HorizontalTextAlignment = TextAlignment.Center", mainPageContent);
 		Assert.True(mainPageContent.Contains(".Fill()", StringComparison.Ordinal) || mainPageContent.Contains(".FillHorizontal()", StringComparison.Ordinal),
 			"Expected generated markup UI to use CommunityToolkit fill extensions.");
+		AssertContains("InitializeComponent();", appContent);
+		AssertContains("Resources/Styles/Colors.xaml", appXamlContent);
+		AssertContains("Resources/Styles/Styles.xaml", appXamlContent);
 		AssertContains(".UseMauiCommunityToolkitMarkup()", mauiProgramContent);
 
 		var projectDoc = XDocument.Load(projectFile);
@@ -102,6 +108,21 @@ public class SimpleTemplateTest : BaseTemplateTests
 
 		Assert.True(DotnetInternal.Build(projectFile, config, properties: buildProps, msbuildWarningsAsErrors: true, output: _output),
 			$"Project {Path.GetFileName(projectFile)} failed to build. Check test output/attachments for errors.");
+	}
+
+	[Theory]
+	[InlineData("maui")]
+	[InlineData("maui-blazor")]
+	[InlineData("mauilib")]
+	public void NewProjectIncludesGitIgnore(string id)
+	{
+		SetTestIdentifier(id);
+		var projectDir = TestDirectory;
+
+		Assert.True(DotnetInternal.New(id, projectDir, DotNetCurrent, output: _output),
+			$"Unable to create template {id}. Check test output for errors.");
+
+		AssertIncludesRootGitIgnore(projectDir);
 	}
 
 	[Theory]
@@ -193,7 +214,7 @@ public class SimpleTemplateTest : BaseTemplateTests
 
 		// set <MauiVersion> in the csproj as that is the reccommended place
 		var mv = framework == DotNetPrevious ? MauiVersionPrevious : MauiVersionCurrent;
-		if (!string.IsNullOrEmpty(mv))
+		if (mv is not null or "")
 		{
 			FileUtilities.ReplaceInFile(projectFile,
 				"</Project>",
